@@ -13699,6 +13699,12 @@ version (IN_LLVM)
             return setError();
         }
 
+        if (auto e = exp.opOverloadBinary(sc, aliasThisStop))
+        {
+            result = e;
+            return;
+        }
+
         if (auto e = exp.opOverloadCmp(sc, aliasThisStop))
         {
             result = e;
