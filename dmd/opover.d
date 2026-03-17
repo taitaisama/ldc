@@ -1141,22 +1141,22 @@ private Expression compare_overload(BinExp e, Scope* sc, Identifier id, ref EXP 
     if (result)
         return result;
 
-    if (s || s_r)
-        return null;
+    // if (s || s_r)
+    //     return null;
 
-    Expression suggestOverloading(Expression other, AggregateDeclaration ad)
-    {
-        error(e.loc, "no operator `%s` for type `%s`", EXPtoString(e.op).ptr, ad.toChars);
-        string op = e.isEqualExp() ? "bool" : "int";
-        errorSupplemental(ad.loc, "perhaps overload it with `%.*s %s(%s other) const {}`", op.fTuple.expand, id.toChars, other.type.toChars);
-        return ErrorExp.get();
-    }
+    // Expression suggestOverloading(Expression other, AggregateDeclaration ad)
+    // {
+    //     error(e.loc, "no operator `%s` for type `%s`", EXPtoString(e.op).ptr, ad.toChars);
+    //     string op = e.isEqualExp() ? "bool" : "int";
+    //     errorSupplemental(ad.loc, "perhaps overload it with `%.*s %s(%s other) const {}`", op.fTuple.expand, id.toChars, other.type.toChars);
+    //     return ErrorExp.get();
+    // }
 
-    // Classes have opCmp and opEquals defined in `Object` to fall back on already
-    if (ad1 && ad1.isStructDeclaration)
-        return suggestOverloading(e.e2, ad1);
-    if (ad2 && ad2.isStructDeclaration)
-        return suggestOverloading(e.e1, ad2);
+    // // Classes have opCmp and opEquals defined in `Object` to fall back on already
+    // if (ad1 && ad1.isStructDeclaration)
+    //     return suggestOverloading(e.e2, ad1);
+    // if (ad2 && ad2.isStructDeclaration)
+    //     return suggestOverloading(e.e1, ad2);
 
     return null;
 }

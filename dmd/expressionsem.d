@@ -13705,6 +13705,37 @@ version (IN_LLVM)
             return;
         }
 
+	if (auto e = exp.opOverloadBinary(sc, aliasThisStop))
+	{
+	    result = e;
+	    return;
+	}
+
+	AggregateDeclaration ad1 = isAggregate(exp.e1.type);
+	AggregateDeclaration ad2 = isAggregate(exp.e2.type);
+        Dsymbol s = search_function(ad1, Id.opCmp);
+        Dsymbol s_r = search_function(ad2, Id.opCmp);
+	if (!s && !s_r)
+	{
+	    Expression suggestOverloading(Expression other, AggregateDeclaration ad)
+	    {
+		error(exp.loc, "no operator `%s` for type `%s`", EXPtoString(exp.op).ptr, ad.toChars);
+		string op = exp.isEqualExp() ? "bool" : "int";
+		errorSupplemental(ad.loc, "perhaps overload it with `%.*s opCmp(%s other) const {}`", op.fTuple.expand, other.type.toChars);
+		return ErrorExp.get();
+	    }
+
+	    // Classes have opCmp and opEquals defined in `Object` to fall back on already
+	    if (ad1 && ad1.isStructDeclaration) {
+		result = suggestOverloading(exp.e2, ad1);
+		return;
+	    }
+	    if (ad2 && ad2.isStructDeclaration) {
+		result = suggestOverloading(exp.e1, ad2);
+		return;
+	    }
+	}
+
         if (Expression ex = typeCombine(exp, sc))
         {
             result = ex;
